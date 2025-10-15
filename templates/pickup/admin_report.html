@@ -1,0 +1,105 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h1>Admin Reports</h1>
+<form method="get" class="filter-form" style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+  <div>
+    <label>Status:</label>
+    <select name="status">
+      <option value="">All</option>
+      {% for val, label in all_statuses %}
+        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Driver:</label>
+    <select name="driver">
+      <option value="">All</option>
+      {% for d in all_drivers %}
+        <option value="{{ d.user.id }}" {% if driver_filter|add:'' == d.user.id|stringformat:'s' %}selected{% endif %}>{{ d.user.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Search:</label>
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Address or citizen username">
+  </div>
+</form>
+<form method="get" action="{% url 'pickup:admin_report_csv' %}" style="display:inline;">
+  <input type="hidden" name="status" value="{{ status_filter }}">
+  <input type="hidden" name="driver" value="{{ driver_filter }}">
+  <input type="hidden" name="q" value="{{ search_query }}">
+  <button type="submit">Export to CSV</button>
+</form>
+
+<h2>Filtered Pickup Requests</h2>
+<table class="table">
+  <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Driver</th></tr></thead>
+  <tbody>
+    {% for p in pickups %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.citizen.username }}</td>
+        <td>{{ p.address }}</td>
+        <td>{{ p.date }}</td>
+        <td>{{ p.get_status_display }}</td>
+        <td>{% if p.driver %}{{ p.driver.username }}{% else %}Unassigned{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No results</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+<h2>Pickup Requests by Status</h2>
+<canvas id="statusChart" width="400" height="180"></canvas>
+<table class="table">
+  <thead><tr><th>Status</th><th>Count</th></tr></thead>
+  <tbody>
+    {% for row in status_counts %}
+      <tr><td>{{ row.status|title }}</td><td>{{ row.count }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script id="status-data-json" type="application/json">
+    {
+      "labels": [{% for row in status_counts %}"{{ row.status|title }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+      "data": [{% for row in status_counts %}{{ row.count }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    }
+  </script>
+  <script>
+    const statusDataObj = JSON.parse(document.getElementById('status-data-json').textContent);
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: statusDataObj.labels,
+        datasets: [{
+          label: 'Pickup Count',
+          data: statusDataObj.data,
+          backgroundColor: 'rgba(54, 162, 235, 0.6)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, precision:0 } }
+      }
+    });
+  </script>
+
+<h2>Pickup Requests by Driver</h2>
+<table class="table">
+  <thead><tr><th>Driver</th><th>Count</th></tr></thead>
+  <tbody>
+    {% for row in driver_counts %}
+      <tr><td>{{ row.driver__username|default:'Unassigned' }}</td><td>{{ row.count }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'pickup:admin_manage' %}">Back to Admin Management</a>
+{% endblock %}

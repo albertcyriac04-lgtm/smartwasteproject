@@ -1,0 +1,30 @@
+:root{--accent1:#6a11cb;--accent2:#2575fc}
+*{box-sizing:border-box}
+body{font-family: Arial, Helvetica, sans-serif;margin:0;background:#f5f7fb;color:#222}
+.container{width:95%;max-width:1100px;margin:0 auto;padding:20px}
+.topnav{background:#fff;padding:10px 0;box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+.topnav .container{display:flex;justify-content:space-between;align-items:center}
+.topnav a{color:#222;text-decoration:none;font-weight:700}
+.nav-right a{margin-left:12px}
+.footer{padding:20px 0;text-align:center;color:#666}
+
+.auth-page{position:relative;min-height:70vh;display:flex;align-items:center;justify-content:center}
+.auth-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.auth-bg:before{content:'';position:absolute;inset:-20%  -10%;background:linear-gradient(120deg,var(--accent1),var(--accent2));filter:blur(40px);transform:rotate(15deg);animation:slide 8s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-10%) rotate(0deg)}to{transform:translateX(10%) rotate(5deg)}}
+.auth-card{position:relative;z-index:2;background:rgba(255,255,255,0.95);padding:28px;border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,0.08);width:100%;max-width:420px}
+.auth-card h2{margin-top:0}
+form input[type=text], form input[type=password], form input[type=email], form select, form input[type=date]{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ddd;border-radius:6px}
+button{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;padding:10px 14px;border:none;border-radius:8px;cursor:pointer}
+.btn{display:inline-block;padding:8px 12px;background:#2575fc;color:#fff;border-radius:6px;text-decoration:none}
+.btn.small{padding:6px 8px;font-size:0.9em}
+
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th,.table td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left}
+.messages{list-style:none;padding:0;margin:0 0 12px}
+.message{padding:10px;border-radius:6px;margin-bottom:8px}
+.message.success{background:#e6ffed;border:1px solid #b7f0c9}
+.message.error{background:#ffe6e6;border:1px solid #f0b7b7}
+
+/* Responsive */
+@media (max-width:600px){.container{padding:12px}.auth-card{padding:18px}}

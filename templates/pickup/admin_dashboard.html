@@ -1,0 +1,58 @@
+{% extends 'pickup/base.html' %}
+
+{% block content %}
+
+<h1>Admin</h1>
+<div class="admin-nav">
+  <a class="btn" href="{% url 'pickup:admin_manage' %}">Admin Management</a>
+  <a class="btn" href="{% url 'pickup:admin_report' %}">View Reports</a>
+</div>
+
+<h2>All Pickup Requests</h2>
+<table class="table">
+  <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Driver</th><th>Assign</th><th>Delete</th></tr></thead>
+  <tbody>
+    {% for p in pickups %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.citizen.username }}</td>
+        <td>{{ p.address }}</td>
+        <td>{{ p.date }}</td>
+        <td>{{ p.get_status_display }}</td>
+        <td>{% if p.driver %}{{ p.driver.username }}{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'pickup:assign_driver' p.id %}">
+            {% csrf_token %}
+            <select name="driver">
+              <option value="">--select--</option>
+              {% for d in drivers %}
+                <option value="{{ d.user.id }}">{{ d.user.username }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Assign</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{% url 'pickup:admin_delete_pickup' p.id %}" onsubmit="return confirm('Delete pickup #{{ p.id }}?');">
+            {% csrf_token %}
+            <button type="submit" class="btn small danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">No pickups</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Users</h2>
+<table class="table">
+  <thead><tr><th>User</th><th>Role</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+      <tr><td>{{ u.user.username }}</td><td>{{ u.get_role_display }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

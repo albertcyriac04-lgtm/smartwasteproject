@@ -1,0 +1,18 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h1>Monthly Subscription</h1>
+<p>Subscribe for ₹200 to enable pickup requests for this month.</p>
+
+{% if already_active %}
+  <div class="alert success">Your subscription is active for this month.</div>
+{% else %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn">Pay ₹200 and Activate</button>
+  </form>
+{% endif %}
+
+<p style="margin-top:1rem;"><a href="{% url 'pickup:citizen_dashboard' %}">Back to Dashboard</a></p>
+{% endblock %}
+
+

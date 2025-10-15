@@ -1,0 +1,10 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h2>Delete Pickup Request #{{ pickup.id }}</h2>
+<form method="post">
+  {% csrf_token %}
+  <p>Are you sure you want to delete this pickup request?</p>
+  <button type="submit">Yes, delete</button>
+  <a href="{% url 'pickup:admin_manage' %}">Cancel</a>
+</form>
+{% endblock %}

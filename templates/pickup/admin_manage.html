@@ -1,0 +1,382 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h1>Admin</h1>
+<div class="admin-nav">
+  <a class="btn" href="{% url 'pickup:admin_report' %}">View Reports</a>
+  <a class="btn" href="{% url 'pickup:admin_dashboard' %}">Dashboard</a>
+</div>
+
+<div class="admin-sections">
+  <div class="section">
+    <h2>Citizens ({{ citizens.count }})</h2>
+    <div class="bulk-actions" style="margin-bottom: 10px;">
+      <button type="button" class="btn small" onclick="selectAllCitizens()">Select All</button>
+      <button type="button" class="btn small" onclick="deselectAllCitizens()">Deselect All</button>
+      <button type="button" class="btn small danger" onclick="bulkDeleteCitizens()">Delete Selected</button>
+    </div>
+    <div class="table-container">
+      <table class="table detailed-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllCitizens" onchange="toggleAllCitizens()"></th>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Date Joined</th>
+            <th>Last Login</th>
+            <th>Total Requests</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for citizen in citizens %}
+            <tr>
+              <td><input type="checkbox" class="citizen-checkbox" value="{{ citizen.user.id }}"></td>
+              <td>{{ citizen.user.id }}</td>
+              <td><strong>{{ citizen.user.username }}</strong></td>
+              <td>{{ citizen.user.first_name }} {{ citizen.user.last_name }}</td>
+              <td>{{ citizen.user.email|default:"Not provided" }}</td>
+              <td>{{ citizen.user.date_joined|date:"M d, Y" }}</td>
+              <td>{{ citizen.user.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+              <td>{{ citizen.user.requests.count }}</td>
+              <td>
+                <a class="btn small" href="{% url 'pickup:admin_edit_user' citizen.user.id %}">Edit</a>
+                <a class="btn small danger" href="{% url 'pickup:admin_delete_user' citizen.user.id %}" onclick="return confirm('Delete user {{ citizen.user.username }}?');">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="text-center">No citizens found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Drivers ({{ drivers.count }})</h2>
+    <div class="bulk-actions" style="margin-bottom: 10px;">
+      <button type="button" class="btn small" onclick="selectAllDrivers()">Select All</button>
+      <button type="button" class="btn small" onclick="deselectAllDrivers()">Deselect All</button>
+      <button type="button" class="btn small danger" onclick="bulkDeleteDrivers()">Delete Selected</button>
+    </div>
+    <div class="table-container">
+      <table class="table detailed-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllDrivers" onchange="toggleAllDrivers()"></th>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Date Joined</th>
+            <th>Last Login</th>
+            <th>Assigned Pickups</th>
+            <th>Completed Pickups</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for driver in drivers %}
+            <tr>
+              <td><input type="checkbox" class="driver-checkbox" value="{{ driver.user.id }}"></td>
+              <td>{{ driver.user.id }}</td>
+              <td><strong>{{ driver.user.username }}</strong></td>
+              <td>{{ driver.user.first_name }} {{ driver.user.last_name }}</td>
+              <td>{{ driver.user.email|default:"Not provided" }}</td>
+              <td>{{ driver.user.date_joined|date:"M d, Y" }}</td>
+              <td>{{ driver.user.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+              <td>{{ driver.user.assigned_pickups.count }}</td>
+              <td>{{ driver.user.assigned_pickups.filter|length }}</td>
+              <td>
+                <a class="btn small" href="{% url 'pickup:admin_edit_user' driver.user.id %}">Edit</a>
+                <a class="btn small danger" href="{% url 'pickup:admin_delete_user' driver.user.id %}" onclick="return confirm('Delete user {{ driver.user.username }}?');">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="text-center">No drivers found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All Pickup Requests ({{ pickups.count }})</h2>
+    <div class="bulk-actions" style="margin-bottom: 10px;">
+      <button type="button" class="btn small" onclick="selectAllPickups()">Select All</button>
+      <button type="button" class="btn small" onclick="deselectAllPickups()">Deselect All</button>
+      <button type="button" class="btn small danger" onclick="bulkDeletePickups()">Delete Selected</button>
+    </div>
+    <div class="table-container">
+      <table class="table detailed-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllPickups" onchange="toggleAllPickups()"></th>
+            <th>ID</th>
+            <th>Citizen</th>
+            <th>Address</th>
+            <th>Waste Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Driver</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pickups %}
+            <tr class="status-{{ p.status }}">
+              <td><input type="checkbox" class="pickup-checkbox" value="{{ p.id }}"></td>
+              <td>{{ p.id }}</td>
+              <td>
+                <strong>{{ p.citizen.username }}</strong><br>
+                <small>{{ p.citizen.email|default:"No email" }}</small>
+              </td>
+              <td>{{ p.address|truncatechars:30 }}</td>
+              <td>{{ p.waste_type }}</td>
+              <td>{{ p.date|date:"M d, Y" }}</td>
+              <td>
+                <span class="status-badge status-{{ p.status }}">
+                  {{ p.get_status_display }}
+                </span>
+              </td>
+              <td>
+                {% if p.driver %}
+                  <strong>{{ p.driver.username }}</strong><br>
+                  <small>{{ p.driver.email|default:"No email" }}</small>
+                {% else %}
+                  <span class="text-muted">Unassigned</span>
+                {% endif %}
+              </td>
+              <td>{{ p.created_at|date:"M d, Y H:i" }}</td>
+              <td>
+                <a class="btn small" href="{% url 'pickup:admin_edit_pickup' p.id %}">Edit</a>
+                {% if not p.driver %}
+                  <a class="btn small primary" href="{% url 'pickup:assign_driver' p.id %}">Assign Driver</a>
+                {% endif %}
+                <a class="btn small danger" href="{% url 'pickup:admin_delete_pickup' p.id %}" onclick="return confirm('Delete pickup request?');">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="text-center">No pickup requests found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.admin-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.detailed-table {
+  width: 100%;
+  min-width: 800px;
+}
+
+.detailed-table th {
+  background: #e9ecef;
+  font-weight: 600;
+  padding: 12px 8px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.detailed-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: top;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.status-requested { background: #fff3cd; color: #856404; }
+.status-assigned { background: #cce5ff; color: #004085; }
+.status-collected { background: #d4edda; color: #155724; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+
+.status-requested { background: #fff3cd; }
+.status-assigned { background: #cce5ff; }
+.status-collected { background: #d4edda; }
+.status-cancelled { background: #f8d7da; }
+
+.text-center { text-align: center; }
+.text-muted { color: #6c757d; }
+.btn.small { padding: 4px 8px; font-size: 0.85em; margin: 2px; }
+.btn.primary { background: #007bff; color: white; }
+.btn.danger { 
+  background: #dc3545; 
+  color: white; 
+  border: 1px solid #dc3545;
+  transition: all 0.2s;
+}
+.btn.danger:hover {
+  background: #c82333;
+  border-color: #bd2130;
+}
+.admin-nav { margin-bottom: 2rem; }
+.admin-nav .btn { margin-right: 1rem; }
+.bulk-actions { 
+  background: #f8f9fa; 
+  padding: 10px; 
+  border-radius: 4px; 
+  border: 1px solid #dee2e6; 
+}
+</style>
+
+<script>
+function toggleAllCitizens() {
+  const selectAll = document.getElementById('selectAllCitizens');
+  const checkboxes = document.querySelectorAll('.citizen-checkbox');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = selectAll.checked;
+  });
+}
+
+function selectAllCitizens() {
+  const checkboxes = document.querySelectorAll('.citizen-checkbox');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = true;
+  });
+  document.getElementById('selectAllCitizens').checked = true;
+}
+
+function deselectAllCitizens() {
+  const checkboxes = document.querySelectorAll('.citizen-checkbox');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  document.getElementById('selectAllCitizens').checked = false;
+}
+
+function bulkDeleteCitizens() {
+  const selectedCheckboxes = document.querySelectorAll('.citizen-checkbox:checked');
+  if (selectedCheckboxes.length === 0) {
+    alert('Please select at least one citizen to delete.');
+    return;
+  }
+  
+  const usernames = Array.from(selectedCheckboxes).map(cb => {
+    const row = cb.closest('tr');
+    return row.querySelector('td:nth-child(3) strong').textContent;
+  });
+  
+  if (confirm(`Are you sure you want to delete ${selectedCheckboxes.length} citizen(s): ${usernames.join(', ')}?`)) {
+    // Create a form to submit multiple deletions
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "pickup:admin_manage" %}';
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+      form.appendChild(csrfToken.cloneNode(true));
+    }
+    
+    // Add selected user IDs
+    selectedCheckboxes.forEach(checkbox => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'delete_users';
+      input.value = checkbox.value;
+      form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+
+// Drivers bulk helpers
+function toggleAllDrivers() {
+  const selectAll = document.getElementById('selectAllDrivers');
+  const checkboxes = document.querySelectorAll('.driver-checkbox');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = selectAll.checked;
+  });
+}
+function selectAllDrivers() {
+  document.querySelectorAll('.driver-checkbox').forEach(cb => cb.checked = true);
+  document.getElementById('selectAllDrivers').checked = true;
+}
+function deselectAllDrivers() {
+  document.querySelectorAll('.driver-checkbox').forEach(cb => cb.checked = false);
+  document.getElementById('selectAllDrivers').checked = false;
+}
+function bulkDeleteDrivers() {
+  const selected = Array.from(document.querySelectorAll('.driver-checkbox:checked'));
+  if (!selected.length) { alert('Please select at least one driver.'); return; }
+  const usernames = selected.map(cb => cb.closest('tr').querySelector('td:nth-child(3) strong').textContent);
+  if (confirm(`Delete ${selected.length} driver(s): ${usernames.join(', ')}?`)) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "pickup:admin_manage" %}';
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) form.appendChild(csrfToken.cloneNode(true));
+    selected.forEach(cb => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'delete_users';
+      input.value = cb.value;
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+
+// Pickups bulk helpers
+function toggleAllPickups() {
+  const selectAll = document.getElementById('selectAllPickups');
+  document.querySelectorAll('.pickup-checkbox').forEach(cb => cb.checked = selectAll.checked);
+}
+function selectAllPickups() {
+  document.querySelectorAll('.pickup-checkbox').forEach(cb => cb.checked = true);
+  document.getElementById('selectAllPickups').checked = true;
+}
+function deselectAllPickups() {
+  document.querySelectorAll('.pickup-checkbox').forEach(cb => cb.checked = false);
+  document.getElementById('selectAllPickups').checked = false;
+}
+function bulkDeletePickups() {
+  const selected = Array.from(document.querySelectorAll('.pickup-checkbox:checked'));
+  if (!selected.length) { alert('Please select at least one pickup.'); return; }
+  if (confirm(`Delete ${selected.length} pickup request(s)?`)) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "pickup:admin_manage" %}';
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) form.appendChild(csrfToken.cloneNode(true));
+    selected.forEach(cb => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'delete_pickups';
+      input.value = cb.value;
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+</script>
+{% endblock %}

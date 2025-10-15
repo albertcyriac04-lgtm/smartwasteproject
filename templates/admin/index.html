@@ -1,0 +1,40 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div class="app-pickup module">
+    <table>
+        <caption>
+            <a href="{% url 'admin:app_list' 'pickup' %}" class="section" title="Pickup Management">Pickup Management</a>
+        </caption>
+        <tr class="model-pickuprequest">
+            <th scope="row"><a href="{% url 'admin:pickup_pickuprequest_changelist' %}">Pickup Requests</a></th>
+            <td><a href="{% url 'admin:pickup_pickuprequest_add' %}" class="addlink">Add</a></td>
+        </tr>
+        <tr class="model-profile">
+            <th scope="row"><a href="{% url 'admin:pickup_profile_changelist' %}">Profiles</a></th>
+            <td><a href="{% url 'admin:pickup_profile_add' %}" class="addlink">Add</a></td>
+        </tr>
+    </table>
+</div>
+
+<div class="app-reports module">
+    <table>
+        <caption>
+            <a href="#" class="section" title="Reports & Analytics">Reports & Analytics</a>
+        </caption>
+        <tr class="model-report">
+            <th scope="row"><a href="{% url 'pickup:admin_report' %}" target="_blank">📊 View Reports</a></th>
+            <td><a href="{% url 'pickup:admin_manage' %}" target="_blank" class="viewlink">Manage</a></td>
+        </tr>
+        <tr class="model-dashboard">
+            <th scope="row"><a href="{% url 'pickup:admin_dashboard' %}" target="_blank">📈 Dashboard</a></th>
+            <td><a href="{% url 'pickup:admin_manage' %}" target="_blank" class="viewlink">Manage</a></td>
+        </tr>
+    </table>
+</div>
+
+{{ block.super }}
+{% endblock %}
+
+

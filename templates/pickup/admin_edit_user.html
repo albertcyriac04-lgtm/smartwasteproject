@@ -1,0 +1,15 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h2>Edit User: {{ user.username }}</h2>
+<form method="post">
+  {% csrf_token %}
+  <label>Role:</label>
+  <select name="role">
+    <option value="citizen" {% if profile.role == 'citizen' %}selected{% endif %}>Citizen</option>
+    <option value="driver" {% if profile.role == 'driver' %}selected{% endif %}>Driver</option>
+    <option value="admin" {% if profile.role == 'admin' %}selected{% endif %}>Admin</option>
+  </select>
+  <button type="submit">Save</button>
+</form>
+<a href="{% url 'pickup:admin_manage' %}">Back</a>
+{% endblock %}

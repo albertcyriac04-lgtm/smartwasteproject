@@ -1,0 +1,26 @@
+{% extends 'pickup/base.html' %}
+
+{% block content %}
+<h1>Request Pickup</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Submit Request</button>
+</form>
+
+<h3>Pick Location on Map (optional)</h3>
+<div id="picker-map" style="height:300px"></div>
+<script>
+  const pmap = L.map('picker-map').setView([0,0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(pmap);
+  let marker;
+  pmap.on('click', function(e){
+    if(marker) pmap.removeLayer(marker);
+    marker = L.marker(e.latlng).addTo(pmap);
+    document.getElementById('id_latitude').value = e.latlng.lat.toFixed(6);
+    document.getElementById('id_longitude').value = e.latlng.lng.toFixed(6);
+  });
+</script>
+
+{% endblock %}

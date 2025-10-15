@@ -1,0 +1,46 @@
+{% extends 'pickup/base.html' %}
+
+{% block content %}
+<h1>Driver Dashboard</h1>
+<h2>Assigned Pickups</h2>
+<table class="table">
+  <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for p in pickups %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.citizen.username }}</td>
+        <td>{{ p.address }}</td>
+        <td>{{ p.date }}</td>
+        <td>{{ p.get_status_display }}</td>
+        <td>
+          {% if p.status != 'collected' %}
+            <a class="btn small" href="{% url 'pickup:mark_collected' p.id %}">Mark Collected</a>
+          {% else %}
+            Collected
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No pickups assigned</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3>View Map</h3>
+<div id="map" style="height:400px;"></div>
+<script>
+  const map = L.map('map').setView([0,0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+  const pickups = [
+    {% for p in pickups %}
+      {% if p.latitude and p.longitude %}
+        {lat: {{ p.latitude }}, lng: {{ p.longitude }}, popup: 'ID: {{ p.id }} - {{ p.address|escapejs }}'},
+      {% endif %}
+    {% endfor %}
+  ];
+  pickups.forEach(pt => { L.marker([pt.lat, pt.lng]).addTo(map).bindPopup(pt.popup); });
+  if(pickups.length>0){ map.setView([pickups[0].lat, pickups[0].lng], 13); }
+</script>
+
+{% endblock %}
