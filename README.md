@@ -1,0 +1,2 @@
+# smartwaste
+projectmini 1
