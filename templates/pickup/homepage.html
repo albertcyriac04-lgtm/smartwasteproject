@@ -7,50 +7,50 @@
     <title>{{ title }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; line-height: 1.6; color: #444; background-color: #f7f9fc; }
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; line-height: 1.6; color: #1a1a1a; background: url("{{ hero_image_url }}") no-repeat center center fixed; background-size: cover; position: relative; }
         .container { max-width: 1200px; margin: auto; padding: 0 1rem; }
-        h1, h2, h3 { color: #1a202c; }
-        a { text-decoration: none; color: #0d9488; }
-        .main-header { background: #ffffff; border-bottom: 2px solid #e2e8f0; padding: 1rem 0; box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+        h1, h2, h3 { color: #1a1a1a; }
+        a { text-decoration: none; color: #34d399; }
+        .main-header { background: #071f19; border-bottom: 1px solid rgba(255,255,255,.1); padding: 1rem 0; box-shadow: 0 2px 4px rgba(0,0,0,.05); }
         .nav-content { display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-size: 1.75rem; font-weight: 700; color: #0f766e; }
+        .logo { font-size: 1.75rem; font-weight: 700; color: #ffffff; }
         .main-nav ul { list-style: none; display: none; padding: 0; margin: 0; }
-        .main-nav .cta a { background: #0d9488; color: #fff; padding: .5rem 1rem; border-radius: .5rem; transition: background .3s ease; font-weight: 600; }
-        .main-nav .cta a:hover { background: #0f766e; }
-        .menu-icon { font-size: 1.5rem; cursor: pointer; display: block; }
+        .main-nav .cta a { background: #10b981; color: #000000; padding: .5rem 1rem; border-radius: .5rem; transition: background .3s ease; font-weight: 600; }
+        .main-nav .cta a:hover { background: #059669; color: #e6fffa; }
+        .menu-icon { font-size: 1.5rem; cursor: pointer; display: block; color: #ffffff; }
         @media (min-width: 768px) {
             .main-nav ul { display: flex; gap: 1.5rem; }
-            .main-nav ul li a { color: #444; transition: color .2s; }
-            .main-nav ul li a:hover { color: #0d9488; }
+            .main-nav ul li a { color: #ffffff; transition: color .2s; }
+            .main-nav ul li a:hover { color: #34d399; }
             .menu-icon { display: none; }
         }
-        .hero-section { background: url("{{ hero_image_url }}") no-repeat center center/cover; min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; position: relative; padding: 4rem 0; }
-        .hero-section::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.6); z-index: 1; }
+        .hero-section { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; color: #1a1a1a; position: relative; padding: 4rem 0; }
+        .hero-section::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.2); z-index: 1; }
         .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 1rem; }
-        .hero-content h1 { font-size: 2.5rem; color: #fff; margin-bottom: 1rem; font-weight: 800; }
+        .hero-content h1 { font-size: 2.5rem; color: #1a1a1a; margin-bottom: 1rem; font-weight: 800; }
         .hero-content p { font-size: 1.25rem; margin-bottom: 2rem; }
-        .cta-button { background: #f59e0b; color: #1a202c; padding: .75rem 2rem; border-radius: 9999px; font-weight: 700; box-shadow: 0 4px 6px rgba(0,0,0,.1); transition: transform .2s, background .2s; }
-        .cta-button:hover { background: #d97706; transform: translateY(-2px); }
+        .cta-button { background: #22c55e; color: #000000; padding: .75rem 2rem; border-radius: 9999px; font-weight: 700; box-shadow: 0 4px 6px rgba(0,0,0,.3); transition: transform .2s, background .2s; }
+        .cta-button:hover { background: #16a34a; transform: translateY(-2px); color:#eafff5; }
         @media (min-width: 768px) { .hero-content h1 { font-size: 4rem; } }
         .features-section { padding: 5rem 0; text-align: center; }
         .features-section h2 { font-size: 2.25rem; margin-bottom: 3rem; }
         .feature-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 2rem; }
         @media (min-width: 768px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
-        .feature-card { background: #ffffff; padding: 2rem; border-radius: .75rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -2px rgba(0,0,0,.05); transition: all .3s ease; }
+        .feature-card { background: #ffffff; padding: 2rem; border-radius: .75rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,.25), 0 4px 6px -2px rgba(0,0,0,.2); transition: all .3s ease; color:#0f172a; }
         .feature-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04); }
-        .feature-icon { font-size: 3rem; color: #0d9488; margin-bottom: 1rem; }
-        .feature-card h3 { margin-top: 0; color: #0d9488; }
-        .benefits-section { background-color: #e0f2f1; padding: 5rem 0; text-align: center; }
+        .feature-icon { font-size: 3rem; color: #059669; margin-bottom: 1rem; }
+        .feature-card h3 { margin-top: 0; color: #065f46; }
+        .benefits-section { background-color: rgba(6, 95, 70, 0.75); padding: 5rem 0; text-align: center; }
         .benefit-item { display: flex; align-items: flex-start; text-align: left; margin-bottom: 2rem; }
-        .benefit-item i { font-size: 1.5rem; color: #047857; margin-right: 1rem; padding-top: .25rem; }
-        .main-footer { background: #1a202c; color: #e2e8f0; padding: 3rem 0; font-size: .9rem; }
+        .benefit-item i { font-size: 1.5rem; color: #1a1a1a; margin-right: 1rem; padding-top: .25rem; }
+        .main-footer { background: #071f19; color: #1a1a1a; padding: 3rem 0; font-size: .9rem; }
         .footer-content { display: flex; flex-direction: column; gap: 2rem; text-align: center; }
         @media (min-width: 768px) { .footer-content { flex-direction: row; justify-content: space-around; text-align: left; } }
-        .footer-logo { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 1rem; }
+        .footer-logo { font-size: 1.25rem; font-weight: 700; color: #1a1a1a; margin-bottom: 1rem; }
         .footer-links ul { list-style: none; padding: 0; }
-        .footer-links a { color: #a0aec0; display: block; margin-bottom: .5rem; }
-        .footer-links a:hover { color: #fff; }
-        .social-icons a { color: #fff; font-size: 1.5rem; margin-right: 1rem; }
+        .footer-links a { color: #1a1a1a; display: block; margin-bottom: .5rem; }
+        .footer-links a:hover { color: #1a1a1a; }
+        .social-icons a { color: #1a1a1a; font-size: 1.5rem; margin-right: 1rem; }
     </style>
 </head>
 <body>
@@ -64,8 +64,7 @@
                 <ul>
                     <li><a href="#features">Features</a></li>
                     <li><a href="#benefits">Benefits</a></li>
-                    <li><a href="{% url 'admin:index' %}">Admin Login</a></li>
-                    <li class="cta"><a href="{% url 'pickup:login' %}">Client Portal</a></li>
+                    <li class="cta"><a href="{% url 'pickup:login' %}">Login</a></li>
                 </ul>
             </nav>
         </div>
@@ -141,7 +140,7 @@
         <div class="container">
             <h2>Ready to Transform Your City?</h2>
             <p style="font-size: 1.1rem; margin-bottom: 2rem;">Join municipalities and waste haulers who are building a smarter, cleaner future with SmartWaste.</p>
-            <a href="#" class="cta-button" style="background: #0d9488; color: #fff;">Contact Our Sales Team</a>
+            <a href="#" class="cta-button" style="background: #0d9488; color: #000000;">Contact Our Sales Team</a>
         </div>
     </section>
 
@@ -156,7 +155,6 @@
                 <ul>
                     <li><a href="#features">Features</a></li>
                     <li><a href="#benefits">Benefits</a></li>
-                    <li><a href="{% url 'admin:index' %}">Admin</a></li>
                 </ul>
             </div>
             <div class="social-icons">

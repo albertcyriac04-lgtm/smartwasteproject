@@ -1,7 +1,10 @@
 {% extends 'pickup/base.html' %}
 
 {% block content %}
-<h1>Driver Dashboard</h1>
+<div class="dashboard-header">
+    <h1><i class="fas fa-truck"></i> Driver Dashboard</h1>
+</div>
+
 <h2>Assigned Pickups</h2>
 <table class="table">
   <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
@@ -27,25 +30,62 @@
   </tbody>
 </table>
 
-<h3>View Map</h3>
-<div id="map" style="height:400px;"></div>
-<script>
-  const map = L.map('map').setView([0,0], 2);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
-  // Build pickups array from table rows (no Django template code)
-  const pickups = [];
-  document.querySelectorAll("table.table tbody tr").forEach(row => {
-    // Skip the "No pickups assigned" row
-    if (row.children.length < 6) return;
-    const id = row.children[0].textContent.trim();
-    const address = row.children[2].textContent.trim();
-    // For demonstration, use random coordinates (replace with real data as needed)
-    const lat = 37.7749 + Math.random() * 0.01;
-    const lng = -122.4194 + Math.random() * 0.01;
-    pickups.push({ lat, lng, popup: `ID: ${id} - ${address}` });
-  });
-  pickups.forEach(pt => { L.marker([pt.lat, pt.lng]).addTo(map).bindPopup(pt.popup); });
-  if(pickups.length>0){ map.setView([pickups[0].lat, pickups[0].lng], 13); }
-</script>
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ pickups|length }}</div>
+            <div class="stat-label">Today's Pickups</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ pickups|length }}/50</div>
+            <div class="stat-label">Daily Capacity</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-percentage"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ daily_capacity_percentage|floatformat:0 }}%</div>
+            <div class="stat-label">Capacity Used</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-number">{{ estimated_time|floatformat:0 }}m</div>
+            <div class="stat-label">Est. Time</div>
+        </div>
+    </div>
+</div>
+
+<div class="capacity-indicator">
+    <div class="capacity-header">
+        <h3><i class="fas fa-chart-pie"></i> Daily Pickup Capacity</h3>
+        <span class="capacity-text">{{ pickups|length }}/50 pickups assigned</span>
+    </div>
+    <div class="capacity-bar">
+        <div class="capacity-fill" style="width: {{ daily_capacity_percentage }}%"></div>
+    </div>
+    <div class="capacity-info">
+        <span class="remaining">{{ remaining_capacity }} pickups remaining</span>
+        {% if daily_capacity_percentage >= 90 %}
+            <span class="warning"><i class="fas fa-exclamation-triangle"></i> Near capacity!</span>
+        {% elif daily_capacity_percentage >= 100 %}
+            <span class="error"><i class="fas fa-times-circle"></i> At maximum capacity!</span>
+        {% endif %}
+    </div>
+</div>
+
 
 {% endblock %}

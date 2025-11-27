@@ -1,0 +1,445 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<div class="edit-pickup-container">
+    <div class="edit-pickup-header">
+        <div class="header-content">
+            <h1><i class="fas fa-edit"></i> {{ title }}</h1>
+            <p>Update your pickup request details</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'pickup:citizen_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="edit-pickup-content">
+        <div class="pickup-info-card">
+            <h3><i class="fas fa-info-circle"></i> Current Request Details</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Request ID:</span>
+                    <span class="info-value">#{{ pickup.id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Status:</span>
+                    <span class="status-badge status-{{ pickup.status }}">
+                        <i class="fas fa-circle"></i>
+                        {{ pickup.get_status_display }}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Created:</span>
+                    <span class="info-value">{{ pickup.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Current Date:</span>
+                    <span class="info-value">{{ pickup.date|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-form-card">
+            <h3><i class="fas fa-edit"></i> Edit Request Details</h3>
+            <form method="post" class="edit-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.waste_type.id_for_label }}" class="form-label">
+                        <i class="fas fa-trash"></i> Waste Type
+                    </label>
+                    {{ form.waste_type }}
+                    {% if form.waste_type.help_text %}
+                        <small class="form-help">{{ form.waste_type.help_text }}</small>
+                    {% endif %}
+                    {% if form.waste_type.errors %}
+                        <div class="form-errors">
+                            {% for error in form.waste_type.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.date.id_for_label }}" class="form-label">
+                        <i class="fas fa-calendar"></i> Pickup Date
+                    </label>
+                    {{ form.date }}
+                    {% if form.date.help_text %}
+                        <small class="form-help">{{ form.date.help_text }}</small>
+                    {% endif %}
+                    {% if form.date.errors %}
+                        <div class="form-errors">
+                            {% for error in form.date.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Address Information -->
+                <h4><i class="fas fa-map-marker-alt"></i> Pickup Address</h4>
+                
+                <div class="form-group">
+                    <label for="{{ form.house_number.id_for_label }}" class="form-label">
+                        <i class="fas fa-home"></i> House Number/Name
+                    </label>
+                    {{ form.house_number }}
+                    {% if form.house_number.errors %}
+                        <div class="form-errors">
+                            {% for error in form.house_number.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.place.id_for_label }}" class="form-label">
+                        <i class="fas fa-map-pin"></i> Place/Area
+                    </label>
+                    {{ form.place }}
+                    {% if form.place.errors %}
+                        <div class="form-errors">
+                            {% for error in form.place.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.street.id_for_label }}" class="form-label">
+                        <i class="fas fa-road"></i> Street
+                    </label>
+                    {{ form.street }}
+                    {% if form.street.errors %}
+                        <div class="form-errors">
+                            {% for error in form.street.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.locality.id_for_label }}" class="form-label">
+                        <i class="fas fa-building"></i> Locality/Neighborhood
+                    </label>
+                    {{ form.locality }}
+                    {% if form.locality.errors %}
+                        <div class="form-errors">
+                            {% for error in form.locality.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.city.id_for_label }}" class="form-label">
+                        <i class="fas fa-city"></i> City/Town
+                    </label>
+                    {{ form.city }}
+                    {% if form.city.errors %}
+                        <div class="form-errors">
+                            {% for error in form.city.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.address.id_for_label }}" class="form-label">
+                        <i class="fas fa-map-marker-alt"></i> Legacy Address (optional)
+                    </label>
+                    {{ form.address }}
+                    {% if form.address.help_text %}
+                        <small class="form-help">{{ form.address.help_text }}</small>
+                    {% endif %}
+                    {% if form.address.errors %}
+                        <div class="form-errors">
+                            {% for error in form.address.errors %}
+                                <span class="error-message">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Hidden fields for coordinates -->
+                {{ form.latitude }}
+                {{ form.longitude }}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Request
+                    </button>
+                    <a href="{% url 'pickup:citizen_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="edit-tips-card">
+            <h3><i class="fas fa-lightbulb"></i> Editing Tips</h3>
+            <ul class="tips-list">
+                <li><i class="fas fa-check"></i> You can only edit requests with "Requested" status</li>
+                <li><i class="fas fa-calendar"></i> Pickup date must be at least 3 days from today</li>
+                <li><i class="fas fa-map-marker-alt"></i> Make sure the address is accurate for proper pickup</li>
+                <li><i class="fas fa-trash"></i> Select the correct waste type for proper handling</li>
+                <li><i class="fas fa-info"></i> Changes will be reflected immediately in your dashboard</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.edit-pickup-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.edit-pickup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.edit-pickup-header .header-content h1 {
+    color: #065f46;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.edit-pickup-header .header-content p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.edit-pickup-header .header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-pickup-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.pickup-info-card, .edit-form-card, .edit-tips-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.edit-tips-card {
+    grid-column: 1 / -1;
+}
+
+.pickup-info-card h3, .edit-form-card h3, .edit-tips-card h3 {
+    color: #065f46;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-label {
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.info-value {
+    color: #1f2937;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.status-requested { background: #fef3c7; color: #92400e; }
+.status-assigned { background: #dbeafe; color: #1e40af; }
+.status-in_progress { background: #fce7f3; color: #be185d; }
+.status-collected { background: #d1fae5; color: #065f46; }
+
+.status-badge i {
+    font-size: 0.6rem;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #374151;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-label i {
+    color: #10b981;
+}
+
+.form-control, .form-select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.form-help {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-errors {
+    margin-top: 5px;
+}
+
+.error-message {
+    color: #ef4444;
+    font-size: 0.9rem;
+    display: block;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background: #10b981;
+    color: #062e26;
+}
+
+.btn-primary:hover {
+    background: #059669;
+    color: #e6fffa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+    transform: translateY(-2px);
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tips-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+}
+
+.tips-list li:last-child {
+    border-bottom: none;
+}
+
+.tips-list li i {
+    color: #10b981;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .edit-pickup-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .edit-pickup-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: stretch;
+    }
+    
+    .header-actions {
+        justify-content: center;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

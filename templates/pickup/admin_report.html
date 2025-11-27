@@ -1,105 +1,366 @@
 {% extends 'pickup/base.html' %}
 {% block content %}
-<h1>Admin Reports</h1>
-<form method="get" class="filter-form" style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
-  <div>
-    <label>Status:</label>
-    <select name="status">
-      <option value="">All</option>
-      {% for val, label in all_statuses %}
-        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
+<div class="admin-report-header">
+  <div class="header-content">
+    <h1><i class="fas fa-chart-line"></i> Admin Reports</h1>
+    <p>View and analyze pickup request data with advanced filtering</p>
   </div>
-  <div>
-    <label>Driver:</label>
-    <select name="driver">
-      <option value="">All</option>
-      {% for d in all_drivers %}
-        <option value="{{ d.user.id }}" {% if driver_filter|add:'' == d.user.id|stringformat:'s' %}selected{% endif %}>{{ d.user.username }}</option>
-      {% endfor %}
-    </select>
+</div>
+
+<div class="filter-section">
+  <h2><i class="fas fa-filter"></i> Filters & Search</h2>
+  <form method="get" class="filter-form" id="filterForm">
+    <div class="filter-grid">
+      <div class="filter-group">
+        <label><i class="fas fa-tag"></i> Status:</label>
+        <select name="status" class="filter-select">
+          <option value="">All Statuses</option>
+          {% for val, label in all_statuses %}
+            <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label><i class="fas fa-truck"></i> Driver:</label>
+        <select name="driver" class="filter-select">
+          <option value="">All Drivers</option>
+          {% for d in all_drivers %}
+            <option value="{{ d.user.id }}" {% if driver_filter|add:'' == d.user.id|stringformat:'s' %}selected{% endif %}>{{ d.user.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group search-group">
+        <label><i class="fas fa-search"></i> Search:</label>
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search by address or citizen username" class="search-input">
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-filter"></i> Apply Filters
+      </button>
+      <a href="{% url 'pickup:admin_report' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Clear Filters
+      </a>
+      <button type="submit" formaction="{% url 'pickup:admin_report_csv' %}" formtarget="_blank" class="btn btn-secondary">
+        <i class="fas fa-download"></i> Export Excel (.xlsx)
+      </button>
+      <button type="submit" formaction="{% url 'pickup:admin_report_pdf' %}" formtarget="_blank" class="btn btn-secondary">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="results-section">
+  <h2><i class="fas fa-list"></i> Filtered Pickup Requests ({{ pickups.count }})</h2>
+  <div class="table-container">
+    <table class="table requests-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Citizen</th>
+          <th>Address</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Driver</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pickups %}
+          <tr>
+            <td><span class="request-id">#{{ p.id }}</span></td>
+            <td>
+              <div class="address-info">
+                <i class="fas fa-user"></i>
+                <strong>{{ p.citizen.username }}</strong>
+              </div>
+            </td>
+            <td>
+              <div class="address-info">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ p.address|truncatechars:40 }}
+              </div>
+            </td>
+            <td>
+              <div class="date-display">
+                <i class="fas fa-calendar"></i>
+                {{ p.date|date:"M d, Y" }}
+              </div>
+            </td>
+            <td>
+              <span class="status-badge status-{{ p.status }}">
+                <i class="fas fa-circle"></i>
+                {{ p.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if p.driver %}
+                <div class="address-info">
+                  <i class="fas fa-truck"></i>
+                  {{ p.driver.username }}
+                </div>
+              {% else %}
+                <span class="no-action">Unassigned</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="no-requests">
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No pickup requests found</h3>
+                <p>Try adjusting your filters or search criteria.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-  <div>
-    <label>Search:</label>
-    <input type="text" name="q" value="{{ search_query }}" placeholder="Address or citizen username">
+</div>
+
+
+<div class="stats-section">
+  <h2><i class="fas fa-chart-bar"></i> Pickup Requests by Status</h2>
+  <div class="chart-container">
+    <canvas id="statusChart" width="400" height="180"></canvas>
   </div>
-</form>
-<form method="get" action="{% url 'pickup:admin_report_csv' %}" style="display:inline;">
-  <input type="hidden" name="status" value="{{ status_filter }}">
-  <input type="hidden" name="driver" value="{{ driver_filter }}">
-  <input type="hidden" name="q" value="{{ search_query }}">
-  <button type="submit">Export to CSV</button>
-</form>
+  <div class="table-container">
+    <table class="table">
+      <thead><tr><th>Status</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for row in status_counts %}
+          <tr>
+            <td><span class="status-badge status-{{ row.status }}">{{ row.status|title }}</span></td>
+            <td><strong>{{ row.count }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 
-<h2>Filtered Pickup Requests</h2>
-<table class="table">
-  <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Driver</th></tr></thead>
-  <tbody>
-    {% for p in pickups %}
-      <tr>
-        <td>{{ p.id }}</td>
-        <td>{{ p.citizen.username }}</td>
-        <td>{{ p.address }}</td>
-        <td>{{ p.date }}</td>
-        <td>{{ p.get_status_display }}</td>
-        <td>{% if p.driver %}{{ p.driver.username }}{% else %}Unassigned{% endif %}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6">No results</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-
-<h2>Pickup Requests by Status</h2>
-<canvas id="statusChart" width="400" height="180"></canvas>
-<table class="table">
-  <thead><tr><th>Status</th><th>Count</th></tr></thead>
-  <tbody>
-    {% for row in status_counts %}
-      <tr><td>{{ row.status|title }}</td><td>{{ row.count }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script id="status-data-json" type="application/json">
-    {
-      "labels": [{% for row in status_counts %}"{{ row.status|title }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
-      "data": [{% for row in status_counts %}{{ row.count }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+<script id="status-data-json" type="application/json">
+  {
+    "labels": [{% for row in status_counts %}"{{ row.status|title }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+    "data": [{% for row in status_counts %}{{ row.count }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+  }
+</script>
+<script>
+  const statusDataObj = JSON.parse(document.getElementById('status-data-json').textContent);
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: statusDataObj.labels,
+      datasets: [{
+        label: 'Pickup Count',
+        data: statusDataObj.data,
+        backgroundColor: 'rgba(16, 185, 129, 0.6)',
+        borderColor: 'rgba(16, 185, 129, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, precision:0 } }
     }
-  </script>
-  <script>
-    const statusDataObj = JSON.parse(document.getElementById('status-data-json').textContent);
-    const ctx = document.getElementById('statusChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: statusDataObj.labels,
-        datasets: [{
-          label: 'Pickup Count',
-          data: statusDataObj.data,
-          backgroundColor: 'rgba(54, 162, 235, 0.6)',
-          borderColor: 'rgba(54, 162, 235, 1)',
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, precision:0 } }
-      }
-    });
-  </script>
+  });
+</script>
 
-<h2>Pickup Requests by Driver</h2>
-<table class="table">
-  <thead><tr><th>Driver</th><th>Count</th></tr></thead>
-  <tbody>
-    {% for row in driver_counts %}
-      <tr><td>{{ row.driver__username|default:'Unassigned' }}</td><td>{{ row.count }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-<a href="{% url 'pickup:admin_manage' %}">Back to Admin Management</a>
+<div class="stats-section">
+  <h2><i class="fas fa-users"></i> Pickup Requests Assigned to Driver</h2>
+  <div class="table-container">
+    <table class="table">
+      <thead><tr><th>Driver</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for row in driver_counts %}
+          <tr>
+            <td>
+              {% if row.driver__username %}
+                <div class="address-info">
+                  <i class="fas fa-truck"></i>
+                  {{ row.driver__username }}
+                </div>
+              {% else %}
+                <span class="no-action">Unassigned</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ row.count }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="margin-top: 30px; text-align: center;">
+  <a href="{% url 'pickup:admin_manage' %}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Admin Management
+  </a>
+</div>
+
+<style>
+.admin-report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.header-content h1 {
+  color: #065f46;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-content p {
+  color: #6b7280;
+  margin: 0;
+}
+
+.filter-section {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.filter-section h2 {
+  color: #065f46;
+  margin: 0 0 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-group label {
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-select,
+.search-input {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease;
+}
+
+.filter-select:focus,
+.search-input:focus {
+  outline: none;
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.search-group {
+  grid-column: span 2;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 15px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.results-section,
+.stats-section {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.results-section h2,
+.stats-section h2 {
+  color: #065f46;
+  margin: 0 0 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-container {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.requests-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.requests-table th {
+  background: #f3f4f6;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.requests-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.requests-table tr:hover {
+  background: #f9fafb;
+}
+
+@media (max-width: 768px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .search-group {
+    grid-column: span 1;
+  }
+  
+  .filter-actions {
+    flex-direction: column;
+  }
+  
+  .filter-actions .btn {
+    width: 100%;
+  }
+}
+</style>
 {% endblock %}

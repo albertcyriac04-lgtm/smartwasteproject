@@ -55,6 +55,22 @@ class BinAdmin(admin.ModelAdmin):
     list_filter = ('bin_type', 'is_active')
     search_fields = ('identifier', 'citizen__username')
     raw_id_fields = ('citizen',)
+    readonly_fields = ('identifier',)
+    
+    fieldsets = (
+        ('Bin Information', {
+            'fields': ('identifier', 'bin_type', 'capacity_liters')
+        }),
+        ('Assignment', {
+            'fields': ('citizen', 'installed_at', 'is_active')
+        }),
+    )
+    
+    def get_readonly_fields(self, request, obj=None):
+        # Make identifier readonly when editing existing objects
+        if obj:  # editing an existing object
+            return self.readonly_fields
+        return ()  # allow editing when creating new objects
 
 
 @admin.register(Payment)
@@ -63,3 +79,19 @@ class PaymentAdmin(admin.ModelAdmin):
     list_filter = ('method', 'status', 'month')
     search_fields = ('transaction_id', 'citizen__username')
     raw_id_fields = ('citizen',)
+    readonly_fields = ('transaction_id', 'created_at')
+    
+    fieldsets = (
+        ('Payment Information', {
+            'fields': ('transaction_id', 'citizen', 'amount_rupees', 'month')
+        }),
+        ('Transaction Details', {
+            'fields': ('method', 'status', 'created_at')
+        }),
+    )
+    
+    def get_readonly_fields(self, request, obj=None):
+        # Make transaction_id readonly when editing existing objects
+        if obj:  # editing an existing object
+            return self.readonly_fields
+        return ('created_at',)  # allow editing when creating new objects

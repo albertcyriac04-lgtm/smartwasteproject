@@ -1,23 +1,175 @@
 {% extends 'pickup/base.html' %}
 
 {% block content %}
-<h1>Citizen Dashboard</h1>
-<p><a class="btn" href="{% url 'pickup:create_pickup' %}">Request Pickup</a></p>
+<div class="citizen-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1><i class="fas fa-home"></i> Citizen Dashboard</h1>
+            <p>Manage your waste pickup requests and subscription</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'pickup:create_pickup' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Request Pickup
+            </a>
+            <a href="{% url 'pickup:subscribe' %}" class="btn btn-secondary">
+                <i class="fas fa-credit-card"></i> Subscribe
+            </a>
+        </div>
+    </div>
 
-<h2>Your Requests</h2>
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ requests|length }}</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ pending_requests|length }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ completed_requests|length }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{% if has_active_subscription %}Active{% else %}Inactive{% endif %}</div>
+                <div class="stat-label">Subscription</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="requests-section">
+        <div class="section-header">
+            <h2><i class="fas fa-list"></i> Your Pickup Requests</h2>
+        <div class="section-actions">
+            <button class="btn small active" onclick="filterRequests(this, 'all')">All</button>
+            <button class="btn small" onclick="filterRequests(this, 'requested')">Pending</button>
+            <button class="btn small" onclick="filterRequests(this, 'assigned')">Assigned</button>
+            <button class="btn small" onclick="filterRequests(this, 'collected')">Completed</button>
+            </div>
+        </div>
+        
+        <div class="requests-table-container">
+            <table class="table requests-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Address</th>
+                        <th>Waste Type</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests %}
+                        <tr class="request-row" data-status="{{ r.status }}">
+                            <td>
+                                <span class="request-id">#{{ r.id }}</span>
+                            </td>
+                            <td>
+                                <div class="address-info">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    {{ r.address|truncatechars:30 }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="waste-type-badge waste-{{ r.waste_type|lower }}">
+                                    {{ r.waste_type }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if r.status == 'requested' %}
+                                    <div class="date-edit-container">
+                                        <form method="post" action="{% url 'pickup:citizen_edit_pickup_date' r.id %}" class="date-edit-form">
+                                            {% csrf_token %}
+                                            <input type="date" name="date" value="{{ r.date|date:'Y-m-d' }}" class="date-input">
+                                            <button type="submit" class="btn small">Save</button>
+                                        </form>
+                                        <a href="{% url 'pickup:citizen_edit_pickup' r.id %}" class="btn small edit-btn">
+                                            <i class="fas fa-edit"></i> Edit All
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <div class="date-display">
+                                        <i class="fas fa-calendar"></i>
+                                        {{ r.date|date:"M d, Y" }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ r.status }}">
+                                    <i class="fas fa-circle"></i>
+                                    {{ r.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if r.status == 'requested' %}
+                                    <form method="post" action="{% url 'pickup:citizen_delete_pickup' r.id %}" 
+                                          onsubmit="return confirm('Delete pickup #{{ r.id }}?');" 
+                                          class="delete-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn small danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="no-action">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="no-requests">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <h3>No pickup requests yet</h3>
+                                    <p>Start by requesting your first waste pickup!</p>
+                                    <a href="{% url 'pickup:create_pickup' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Request Pickup
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<h2>Your Bins</h2>
 <table class="table">
-  <thead><tr><th>ID</th><th>Address</th><th>Waste Type</th><th>Date</th><th>Status</th></tr></thead>
+  <thead><tr><th>Identifier</th><th>Type</th><th>Capacity (L)</th><th>Installed At</th><th>Status</th></tr></thead>
   <tbody>
-    {% for r in requests %}
+    {% for b in bins %}
       <tr>
-        <td>{{ r.id }}</td>
-        <td>{{ r.address }}</td>
-        <td>{{ r.waste_type }}</td>
-        <td>{{ r.date }}</td>
-        <td>{{ r.get_status_display }}</td>
+        <td>{{ b.identifier }}</td>
+        <td>{{ b.get_bin_type_display }}</td>
+        <td>{{ b.capacity_liters }}</td>
+        <td>{{ b.installed_at|date:"M d, Y"|default:"-" }}</td>
+        <td>{% if b.is_active %}Active{% else %}Inactive{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5">No requests yet</td></tr>
+      <tr><td colspan="5">No bins assigned</td></tr>
     {% endfor %}
   </tbody>
 </table>

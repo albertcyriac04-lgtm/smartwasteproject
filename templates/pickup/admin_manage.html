@@ -1,12 +1,174 @@
 {% extends 'pickup/base.html' %}
 {% block content %}
-<h1>Admin</h1>
+<div class="admin-manage-header">
+    <div class="header-content">
+        <h1><i class="fas fa-cogs"></i> Admin Management</h1>
+        <p>Manage pickup requests and driver assignments</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'pickup:admin_bulk_assign_pickups' %}" class="btn btn-primary">
+            <i class="fas fa-users-cog"></i> Bulk Assign
+        </a>
+    </div>
+</div>
+
 <div class="admin-nav">
   <a class="btn" href="{% url 'pickup:admin_report' %}">View Reports</a>
-  <a class="btn" href="{% url 'pickup:admin_dashboard' %}">Dashboard</a>
 </div>
 
 <div class="admin-sections">
+  <!-- Create Pickup Request Section -->
+  <div class="section">
+    <h2><i class="fas fa-plus-circle"></i> Create Pickup Request</h2>
+    <form method="post" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; align-items: end;">
+      {% csrf_token %}
+      <div>
+        <label>Citizen:</label>
+        <select name="citizen_id" required style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+          <option value="">Select Citizen</option>
+          {% for citizen in citizens %}
+            <option value="{{ citizen.user.id }}">{{ citizen.user.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Waste Type:</label>
+        <select name="waste_type" required style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+          <option value="">Select Type</option>
+          <option value="organic">Organic</option>
+          <option value="recyclable">Recyclable</option>
+          <option value="hazardous">Hazardous</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label>Pickup Date:</label>
+        <input type="date" name="date" required style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+      </div>
+      <div>
+        <label>Address:</label>
+        <input type="text" name="address" placeholder="Pickup address" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+      </div>
+      <div>
+        <button type="submit" name="create_pickup" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Create Request
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bin Management Section -->
+  <div class="section">
+    <h2><i class="fas fa-trash-alt"></i> Bin Management ({{ bins.count }})</h2>
+    
+    <!-- Create New Bin Form -->
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #dee2e6;">
+      <h3 style="margin-top: 0; margin-bottom: 15px; color: #065f46; font-size: 1.1rem;">
+        <i class="fas fa-plus-circle"></i> Create New Bin
+      </h3>
+      <form method="post" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: end;">
+        {% csrf_token %}
+        <div>
+          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Bin Type:</label>
+          <select name="bin_type" required style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+            <option value="">Select Type</option>
+            <option value="household">Household</option>
+            <option value="recyclable">Recyclable</option>
+            <option value="organic">Organic</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Capacity (Liters):</label>
+          <input type="number" name="capacity_liters" value="60" min="1" required style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Assign to Citizen:</label>
+          <select name="new_bin_citizen_id" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+            <option value="">Leave Unassigned</option>
+            {% for citizen in citizens %}
+              <option value="{{ citizen.user.id }}">{{ citizen.user.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Installed Date:</label>
+          <input type="date" name="installed_at" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+        </div>
+        <div>
+          <button type="submit" name="create_bin" class="btn btn-primary" style="width: 100%;">
+            <i class="fas fa-plus"></i> Create Bin
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="bulk-actions" style="margin-bottom: 10px;">
+      <button type="button" class="btn small" onclick="selectAllBins()">Select All</button>
+      <button type="button" class="btn small" onclick="deselectAllBins()">Deselect All</button>
+      <button type="button" class="btn small danger" onclick="bulkDeleteBins()">Delete Selected</button>
+    </div>
+    <div class="table-container">
+      <table class="table detailed-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllBins" onchange="toggleAllBins()"></th>
+            <th>Identifier</th>
+            <th>Type</th>
+            <th>Capacity (L)</th>
+            <th>Assigned To</th>
+            <th>Installed At</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bin in bins %}
+            <tr>
+              <td><input type="checkbox" class="bin-checkbox" value="{{ bin.id }}"></td>
+              <td><strong>{{ bin.identifier|default:"N/A" }}</strong></td>
+              <td>{{ bin.get_bin_type_display }}</td>
+              <td>{{ bin.capacity_liters }}</td>
+              <td>
+                {% if bin.citizen %}
+                  {{ bin.citizen.username }}
+                {% else %}
+                  <span class="text-muted">Unassigned</span>
+                {% endif %}
+              </td>
+              <td>{{ bin.installed_at|date:"M d, Y"|default:"-" }}</td>
+              <td>
+                {% if bin.is_active %}
+                  <span class="status-badge status-collected">Active</span>
+                {% else %}
+                  <span class="status-badge status-cancelled">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" style="display: inline-flex; gap: 5px; align-items: center;">
+                  {% csrf_token %}
+                  <input type="hidden" name="bin_id" value="{{ bin.id }}">
+                  <select name="citizen_id" style="padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.85em;">
+                    <option value="">Assign to...</option>
+                    {% for citizen in citizens %}
+                      <option value="{{ citizen.user.id }}" {% if bin.citizen and bin.citizen.id == citizen.user.id %}selected{% endif %}>
+                        {{ citizen.user.username }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" name="assign_bin" class="btn small">
+                    <i class="fas fa-user-check"></i> Assign
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center">No bins found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
   <div class="section">
     <h2>Citizens ({{ citizens.count }})</h2>
     <div class="bulk-actions" style="margin-bottom: 10px;">
@@ -137,24 +299,41 @@
               <td>{{ p.waste_type }}</td>
               <td>{{ p.date|date:"M d, Y" }}</td>
               <td>
-                <span class="status-badge status-{{ p.status }}">
-                  {{ p.get_status_display }}
-                </span>
+                <form method="post" action="{% url 'pickup:staff_update_pickup_status' p.id %}">
+                  {% csrf_token %}
+                  <select name="status">
+                    {% for value, label in p.STATUS_CHOICES %}
+                      <option value="{{ value }}" {% if p.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn small">Update</button>
+                </form>
               </td>
               <td>
+                <form method="post" style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                  {% csrf_token %}
+                  <input type="hidden" name="pickup_id" value="{{ p.id }}">
+                  <select name="driver_id" style="padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.85em; min-width: 120px;">
+                    <option value="">Select driver</option>
+                    {% for driver in drivers %}
+                      <option value="{{ driver.user.id }}" {% if p.driver and p.driver.id == driver.user.id %}selected{% endif %}>
+                        {{ driver.user.username }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" name="assign_driver" class="btn small">
+                    <i class="fas fa-truck"></i> Assign
+                  </button>
+                </form>
                 {% if p.driver %}
-                  <strong>{{ p.driver.username }}</strong><br>
-                  <small>{{ p.driver.email|default:"No email" }}</small>
-                {% else %}
-                  <span class="text-muted">Unassigned</span>
+                  <div style="margin-top: 5px; font-size: 0.85em; color: #6b7280;">
+                    <i class="fas fa-check-circle"></i> {{ p.driver.username }}
+                  </div>
                 {% endif %}
               </td>
               <td>{{ p.created_at|date:"M d, Y H:i" }}</td>
               <td>
                 <a class="btn small" href="{% url 'pickup:admin_edit_pickup' p.id %}">Edit</a>
-                {% if not p.driver %}
-                  <a class="btn small primary" href="{% url 'pickup:assign_driver' p.id %}">Assign Driver</a>
-                {% endif %}
                 <a class="btn small danger" href="{% url 'pickup:admin_delete_pickup' p.id %}" onclick="return confirm('Delete pickup request?');">Delete</a>
               </td>
             </tr>
@@ -234,6 +413,35 @@
   background: #c82333;
   border-color: #bd2130;
 }
+.admin-manage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.admin-manage-header .header-content h1 {
+    color: #065f46;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-manage-header .header-content p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.admin-manage-header .header-actions {
+    display: flex;
+    gap: 10px;
+}
+
 .admin-nav { margin-bottom: 2rem; }
 .admin-nav .btn { margin-right: 1rem; }
 .bulk-actions { 
@@ -378,5 +586,39 @@ function bulkDeletePickups() {
     form.submit();
   }
 }
+
+// Bin management functions
+function toggleAllBins() {
+  const selectAll = document.getElementById('selectAllBins');
+  document.querySelectorAll('.bin-checkbox').forEach(cb => cb.checked = selectAll.checked);
+}
+function selectAllBins() {
+  document.querySelectorAll('.bin-checkbox').forEach(cb => cb.checked = true);
+  document.getElementById('selectAllBins').checked = true;
+}
+function deselectAllBins() {
+  document.querySelectorAll('.bin-checkbox').forEach(cb => cb.checked = false);
+  document.getElementById('selectAllBins').checked = false;
+}
+function bulkDeleteBins() {
+  const selected = Array.from(document.querySelectorAll('.bin-checkbox:checked'));
+  if (!selected.length) { alert('Please select at least one bin.'); return; }
+  if (confirm(`Delete ${selected.length} bin(s)?`)) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "pickup:admin_manage" %}';
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) form.appendChild(csrfToken.cloneNode(true));
+    selected.forEach(cb => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'delete_bins';
+      input.value = cb.value;
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
 </script>
-{% endblock %}
+{% endblock %}      

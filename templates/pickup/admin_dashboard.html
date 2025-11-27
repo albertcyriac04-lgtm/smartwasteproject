@@ -1,58 +1,246 @@
 {% extends 'pickup/base.html' %}
 
 {% block content %}
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1><i class="fas fa-chart-bar"></i> Admin Dashboard</h1>
+            <p>Monitor network-wide pickups, staffing, and citizen engagement.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'pickup:admin_manage' %}" class="btn btn-primary">
+                <i class="fas fa-cogs"></i> Manage Pickups
+            </a>
+            <a href="{% url 'pickup:admin_bulk_assign_pickups' %}" class="btn btn-secondary">
+                <i class="fas fa-users-cog"></i> Bulk Assign
+            </a>
+            <a href="{% url 'pickup:admin_report' %}" class="btn small">
+                <i class="fas fa-chart-line"></i> Reports
+            </a>
+        </div>
+    </div>
 
-<h1>Admin</h1>
-<div class="admin-nav">
-  <a class="btn" href="{% url 'pickup:admin_manage' %}">Admin Management</a>
-  <a class="btn" href="{% url 'pickup:admin_report' %}">View Reports</a>
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_pickups|default:0 }}</div>
+                <div class="stat-label">Total Pickups</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ pending_pickups|default:0 }}</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ active_drivers|default:0 }}</div>
+                <div class="stat-label">Active Drivers Today</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_citizens|default:0 }}</div>
+                <div class="stat-label">Registered Citizens</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="requests-section">
+        <div class="section-header">
+            <div>
+                <h2><i class="fas fa-list"></i> Pickup Requests</h2>
+                <p>Track every request and react quickly with inline actions.</p>
+            </div>
+            <div class="section-actions">
+                <button class="btn small active" onclick="filterRequests(this, 'all')">All</button>
+                <button class="btn small" onclick="filterRequests(this, 'requested')">Pending</button>
+                <button class="btn small" onclick="filterRequests(this, 'assigned')">Assigned</button>
+                <button class="btn small" onclick="filterRequests(this, 'collected')">Completed</button>
+                <button class="btn small" onclick="filterRequests(this, 'cancelled')">Cancelled</button>
+            </div>
+        </div>
+        <div class="requests-table-container">
+            <table class="table requests-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Citizen</th>
+                        <th>Address</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Driver</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pickups %}
+                        <tr class="request-row" data-status="{{ p.status }}">
+                            <td>
+                                <span class="request-id">
+                                    <i class="fas fa-hashtag"></i> {{ p.id }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="address-info">
+                                    <i class="fas fa-user"></i>
+                                    {{ p.citizen.username }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="address-info">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    {{ p.address|truncatechars:40 }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="date-display">
+                                    <i class="fas fa-calendar"></i>
+                                    {{ p.date|date:"M d, Y" }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ p.status }}">
+                                    <i class="fas fa-circle"></i>
+                                    {{ p.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if p.driver %}
+                                    <div class="address-info">
+                                        <i class="fas fa-truck"></i>
+                                        {{ p.driver.username }}
+                                    </div>
+                                {% else %}
+                                    <span class="no-action">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'pickup:assign_driver' p.id %}" class="assign-form">
+                                    {% csrf_token %}
+                                    <select name="driver">
+                                        <option value="">Select driver</option>
+                                        {% for d in drivers %}
+                                            <option value="{{ d.user.id }}" {% if p.driver and p.driver.id == d.user.id %}selected{% endif %}>
+                                                {{ d.user.username }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn small">
+                                        <i class="fas fa-share"></i> Assign
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'pickup:admin_delete_pickup' p.id %}" class="delete-form" onsubmit="return confirm('Delete pickup #{{ p.id }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn small danger">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="no-requests">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <h3>No pickup requests yet</h3>
+                                    <p>New citizen requests will appear here as soon as they are created.</p>
+                                    <a href="{% url 'pickup:admin_manage' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Create Request
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="requests-section">
+        <div class="section-header">
+            <div>
+                <h2><i class="fas fa-id-badge"></i> Driver Roster</h2>
+                <p>Glance at availability before assigning new routes.</p>
+            </div>
+            <div class="section-actions">
+                <a class="btn small" href="{% url 'pickup:admin_bulk_assign_pickups' %}">
+                    <i class="fas fa-random"></i> Smart Assign
+                </a>
+            </div>
+        </div>
+        <div class="requests-table-container">
+            <table class="table requests-table">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Active Assignments</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for driver in drivers %}
+                        {% with active_assignments=driver.user.assigned_pickups.filter(status__in=['assigned','in_progress']).count %}
+                            <tr>
+                                <td>
+                                    <div class="address-info">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div>
+                                            <strong>{{ driver.user.username }}</strong><br>
+                                            <span class="meta-text">{{ driver.user.email|default:"No email listed" }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ active_assignments }}</td>
+                                <td>
+                                    {% if active_assignments %}
+                                        <span class="status-badge status-assigned">
+                                            <i class="fas fa-route"></i> On route
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-collected">
+                                            <i class="fas fa-check"></i> Available
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn small" href="{% url 'pickup:admin_bulk_assign_pickups' %}">
+                                        <i class="fas fa-share-square"></i> Assign pickups
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endwith %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="no-requests">
+                                <div class="empty-state">
+                                    <i class="fas fa-user-slash"></i>
+                                    <h3>No drivers onboarded</h3>
+                                    <p>Add drivers via the management hub to start fulfilling pickups.</p>
+                                    <a href="{% url 'pickup:admin_manage' %}" class="btn btn-primary">
+                                        <i class="fas fa-user-plus"></i> Manage Team
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
-
-<h2>All Pickup Requests</h2>
-<table class="table">
-  <thead><tr><th>ID</th><th>Citizen</th><th>Address</th><th>Date</th><th>Status</th><th>Driver</th><th>Assign</th><th>Delete</th></tr></thead>
-  <tbody>
-    {% for p in pickups %}
-      <tr>
-        <td>{{ p.id }}</td>
-        <td>{{ p.citizen.username }}</td>
-        <td>{{ p.address }}</td>
-        <td>{{ p.date }}</td>
-        <td>{{ p.get_status_display }}</td>
-        <td>{% if p.driver %}{{ p.driver.username }}{% endif %}</td>
-        <td>
-          <form method="post" action="{% url 'pickup:assign_driver' p.id %}">
-            {% csrf_token %}
-            <select name="driver">
-              <option value="">--select--</option>
-              {% for d in drivers %}
-                <option value="{{ d.user.id }}">{{ d.user.username }}</option>
-              {% endfor %}
-            </select>
-            <button type="submit">Assign</button>
-          </form>
-        </td>
-        <td>
-          <form method="post" action="{% url 'pickup:admin_delete_pickup' p.id %}" onsubmit="return confirm('Delete pickup #{{ p.id }}?');">
-            {% csrf_token %}
-            <button type="submit" class="btn small danger">Delete</button>
-          </form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="7">No pickups</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<h2>Users</h2>
-<table class="table">
-  <thead><tr><th>User</th><th>Role</th></tr></thead>
-  <tbody>
-    {% for u in users %}
-      <tr><td>{{ u.user.username }}</td><td>{{ u.get_role_display }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
 {% endblock %}

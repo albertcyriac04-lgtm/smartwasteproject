@@ -1,0 +1,630 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<div class="bulk-assign-container">
+    <div class="bulk-assign-header">
+        <h1><i class="fas fa-users-cog"></i> Bulk Assign Pickups</h1>
+        <div class="header-stats">
+            <span class="stat-badge">
+                <i class="fas fa-clipboard-list"></i>
+                {{ total_unassigned }} Unassigned
+            </span>
+            <span class="stat-badge">
+                <i class="fas fa-calendar-day"></i>
+                {{ today|date:"M d, Y" }}
+            </span>
+        </div>
+    </div>
+
+    <div class="bulk-assign-content">
+        <div class="drivers-section">
+            <h2><i class="fas fa-truck"></i> Driver Capacities</h2>
+            <div class="drivers-grid">
+                {% for driver_info in driver_capacities %}
+                    <div class="driver-card {% if driver_info.remaining_capacity == 0 %}full{% elif driver_info.remaining_capacity <= 5 %}warning{% endif %}">
+                        <div class="driver-header">
+                            <h3>{{ driver_info.driver.username }}</h3>
+                            <span class="capacity-badge">{{ driver_info.assigned_count }}/50</span>
+                        </div>
+                        <div class="capacity-bar">
+                            <div class="capacity-fill" style="width: {{ driver_info.capacity_percentage }}%"></div>
+                        </div>
+                        <div class="driver-stats">
+                            <div class="stat">
+                                <span class="label">Assigned:</span>
+                                <span class="value">{{ driver_info.assigned_count }}</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Remaining:</span>
+                                <span class="value">{{ driver_info.remaining_capacity }}</span>
+                            </div>
+                        </div>
+                        <button class="assign-btn" 
+                                data-driver-id="{{ driver_info.driver.id }}"
+                                data-driver-name="{{ driver_info.driver.username }}"
+                                data-remaining="{{ driver_info.remaining_capacity }}"
+                                {% if driver_info.remaining_capacity == 0 %}disabled{% endif %}>
+                            <i class="fas fa-plus"></i> Assign Pickups
+                        </button>
+                    </div>
+                {% empty %}
+                    <div class="no-drivers">
+                        <i class="fas fa-truck"></i>
+                        <p>No drivers available</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pickups-section">
+            <h2><i class="fas fa-map-marker-alt"></i> Unassigned Pickups</h2>
+            <div class="pickups-controls">
+                <button id="selectAllBtn" class="btn small">Select All</button>
+                <button id="clearSelectionBtn" class="btn small">Clear Selection</button>
+                <span class="selection-count">0 selected</span>
+            </div>
+            <div class="pickups-list">
+                {% for pickup in unassigned_pickups %}
+                    <div class="pickup-item" data-pickup-id="{{ pickup.id }}">
+                        <input type="checkbox" class="pickup-checkbox" value="{{ pickup.id }}">
+                        <div class="pickup-info">
+                            <div class="pickup-header">
+                                <span class="pickup-id">#{{ pickup.id }}</span>
+                                <span class="waste-type">{{ pickup.waste_type }}</span>
+                                <span class="citizen">{{ pickup.citizen.username }}</span>
+                            </div>
+                            <div class="pickup-details">
+                                <div class="address">{{ pickup.address }}</div>
+                                <div class="date-time">
+                                    <i class="fas fa-calendar"></i> {{ pickup.date|date:"M d, Y" }}
+                                    <i class="fas fa-clock"></i> {{ pickup.created_at|date:"H:i" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="no-pickups">
+                        <i class="fas fa-check-circle"></i>
+                        <p>All pickups have been assigned!</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assignment Modal -->
+<div id="assignmentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Assign Pickups to <span id="selectedDriverName"></span></h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="assignment-info">
+                <p>Selected pickups: <span id="selectedPickupCount">0</span></p>
+                <p>Driver capacity: <span id="driverRemainingCapacity">0</span> remaining</p>
+            </div>
+            <div class="selected-pickups" id="selectedPickupsList">
+                <!-- Selected pickups will be listed here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="confirmAssignmentBtn" class="btn primary">Confirm Assignment</button>
+            <button class="btn secondary modal-close">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.bulk-assign-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.bulk-assign-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.bulk-assign-header h1 {
+    color: #065f46;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-stats {
+    display: flex;
+    gap: 15px;
+}
+
+.stat-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #ecfdf5;
+    border-radius: 20px;
+    color: #065f46;
+    font-weight: 600;
+}
+
+.bulk-assign-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.drivers-section, .pickups-section {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.drivers-section h2, .pickups-section h2 {
+    color: #065f46;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.drivers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.driver-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.driver-card:hover {
+    border-color: #10b981;
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.1);
+}
+
+.driver-card.full {
+    border-color: #ef4444;
+    background: #fef2f2;
+}
+
+.driver-card.warning {
+    border-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.driver-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.driver-header h3 {
+    margin: 0;
+    color: #1f2937;
+}
+
+.capacity-badge {
+    background: #10b981;
+    color: #062e26;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.driver-card.full .capacity-badge {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.capacity-bar {
+    background: #e5e7eb;
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+.capacity-fill {
+    background: #10b981;
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.driver-card.full .capacity-fill {
+    background: #ef4444;
+}
+
+.driver-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.stat .label {
+    color: #6b7280;
+}
+
+.stat .value {
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.assign-btn {
+    width: 100%;
+    background: #10b981;
+    color: #062e26;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.assign-btn:hover:not(:disabled) {
+    background: #059669;
+    color: #e6fffa;
+}
+
+.assign-btn:disabled {
+    background: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.pickups-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.selection-count {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.pickups-list {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.pickup-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+}
+
+.pickup-item:hover {
+    border-color: #10b981;
+    background: #f0fdf4;
+}
+
+.pickup-item.selected {
+    border-color: #10b981;
+    background: #ecfdf5;
+}
+
+.pickup-checkbox {
+    margin-top: 4px;
+}
+
+.pickup-info {
+    flex: 1;
+}
+
+.pickup-header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.pickup-id {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.waste-type {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.citizen {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.pickup-details {
+    font-size: 0.9rem;
+}
+
+.address {
+    color: #374151;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.date-time {
+    color: #6b7280;
+    display: flex;
+    gap: 15px;
+}
+
+.date-time i {
+    margin-right: 4px;
+}
+
+.no-drivers, .no-pickups {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6b7280;
+}
+
+.no-drivers i, .no-pickups i {
+    font-size: 3rem;
+    color: #d1d5db;
+    margin-bottom: 16px;
+}
+
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #065f46;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.assignment-info {
+    background: #f9fafb;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.selected-pickups {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn.primary {
+    background: #10b981;
+    color: #062e26;
+}
+
+.btn.secondary {
+    background: #6b7280;
+    color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+    .bulk-assign-content {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+let selectedPickups = new Set();
+let selectedDriver = null;
+
+// Checkbox handling
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.pickup-checkbox');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+    const selectionCount = document.querySelector('.selection-count');
+    const assignBtns = document.querySelectorAll('.assign-btn');
+    const modal = document.getElementById('assignmentModal');
+    const modalClose = document.querySelectorAll('.modal-close');
+    const confirmBtn = document.getElementById('confirmAssignmentBtn');
+
+    // Checkbox change handler
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const pickupItem = this.closest('.pickup-item');
+            if (this.checked) {
+                selectedPickups.add(this.value);
+                pickupItem.classList.add('selected');
+            } else {
+                selectedPickups.delete(this.value);
+                pickupItem.classList.remove('selected');
+            }
+            updateSelectionCount();
+        });
+    });
+
+    // Select all button
+    selectAllBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+            selectedPickups.add(checkbox.value);
+            checkbox.closest('.pickup-item').classList.add('selected');
+        });
+        updateSelectionCount();
+    });
+
+    // Clear selection button
+    clearSelectionBtn.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            selectedPickups.delete(checkbox.value);
+            checkbox.closest('.pickup-item').classList.remove('selected');
+        });
+        updateSelectionCount();
+    });
+
+    // Assign button handlers
+    assignBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (selectedPickups.size === 0) {
+                alert('Please select at least one pickup to assign.');
+                return;
+            }
+
+            const remainingCapacity = parseInt(this.dataset.remaining);
+            if (selectedPickups.size > remainingCapacity) {
+                alert(`Driver can only handle ${remainingCapacity} more pickups. Please select fewer pickups.`);
+                return;
+            }
+
+            selectedDriver = {
+                id: this.dataset.driverId,
+                name: this.dataset.driverName,
+                remaining: remainingCapacity
+            };
+
+            showAssignmentModal();
+        });
+    });
+
+    // Modal close handlers
+    modalClose.forEach(btn => {
+        btn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+    });
+
+    // Confirm assignment
+    confirmBtn.addEventListener('click', function() {
+        if (selectedPickups.size === 0 || !selectedDriver) return;
+
+        const pickupIds = Array.from(selectedPickups);
+        
+        fetch('{% url "pickup:admin_bulk_assign_action" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                driver_id: selectedDriver.id,
+                pickup_ids: pickupIds
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Successfully assigned ${data.assigned_count} pickups to ${data.driver_name}`);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while assigning pickups.');
+        });
+    });
+
+    function updateSelectionCount() {
+        selectionCount.textContent = `${selectedPickups.size} selected`;
+    }
+
+    function showAssignmentModal() {
+        document.getElementById('selectedDriverName').textContent = selectedDriver.name;
+        document.getElementById('selectedPickupCount').textContent = selectedPickups.size;
+        document.getElementById('driverRemainingCapacity').textContent = selectedDriver.remaining;
+        
+        // Show selected pickups in modal
+        const selectedPickupsList = document.getElementById('selectedPickupsList');
+        selectedPickupsList.innerHTML = '';
+        
+        selectedPickups.forEach(pickupId => {
+            const pickupItem = document.querySelector(`[data-pickup-id="${pickupId}"]`);
+            if (pickupItem) {
+                const clone = pickupItem.cloneNode(true);
+                clone.querySelector('.pickup-checkbox').remove();
+                selectedPickupsList.appendChild(clone);
+            }
+        });
+        
+        modal.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

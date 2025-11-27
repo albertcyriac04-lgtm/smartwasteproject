@@ -8,7 +8,113 @@
     <h2>Register</h2>
     <form method="post">
       {% csrf_token %}
-      {{ form.as_p }}
+      
+      <!-- Basic Information -->
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username:</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="error">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.first_name.id_for_label }}">First Name:</label>
+        {{ form.first_name }}
+        {% if form.first_name.help_text %}
+          <small class="help-text">{{ form.first_name.help_text }}</small>
+        {% endif %}
+        {% if form.first_name.errors %}
+          <div class="error">{{ form.first_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.last_name.id_for_label }}">Last Name:</label>
+        {{ form.last_name }}
+        {% if form.last_name.help_text %}
+          <small class="help-text">{{ form.last_name.help_text }}</small>
+        {% endif %}
+        {% if form.last_name.errors %}
+          <div class="error">{{ form.last_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email:</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="error">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.role.id_for_label }}">Role:</label>
+        {{ form.role }}
+        {% if form.role.errors %}
+          <div class="error">{{ form.role.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.password1.id_for_label }}">Password:</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <div class="error">{{ form.password1.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password:</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <div class="error">{{ form.password2.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <!-- Address Information -->
+      <h3>Address Information</h3>
+      
+      <div class="form-group">
+        <label for="{{ form.house_number.id_for_label }}">House Number/Name:</label>
+        {{ form.house_number }}
+        {% if form.house_number.errors %}
+          <div class="error">{{ form.house_number.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.place.id_for_label }}">Place/Area:</label>
+        {{ form.place }}
+        {% if form.place.errors %}
+          <div class="error">{{ form.place.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.street.id_for_label }}">Street:</label>
+        {{ form.street }}
+        {% if form.street.errors %}
+          <div class="error">{{ form.street.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.locality.id_for_label }}">Locality/Neighborhood:</label>
+        {{ form.locality }}
+        {% if form.locality.errors %}
+          <div class="error">{{ form.locality.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.city.id_for_label }}">City/Town:</label>
+        {{ form.city }}
+        {% if form.city.errors %}
+          <div class="error">{{ form.city.errors.0 }}</div>
+        {% endif %}
+      </div>
+      
       <button type="submit">Register</button>
     </form>
     <p>Already have an account? <a href="{% url 'pickup:login' %}">Login</a></p>

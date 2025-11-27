@@ -1,0 +1,95 @@
+{% extends 'pickup/base.html' %}
+{% block content %}
+<h1>Edit Profile</h1>
+<form method="post" class="form">
+  {% csrf_token %}
+  
+  <!-- Basic Information -->
+  <div class="form-group">
+    <label for="{{ form.first_name.id_for_label }}">First Name:</label>
+    {{ form.first_name }}
+    {% if form.first_name.help_text %}
+      <small class="help-text">{{ form.first_name.help_text }}</small>
+    {% endif %}
+    {% if form.first_name.errors %}
+      <div class="error">{{ form.first_name.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.last_name.id_for_label }}">Last Name:</label>
+    {{ form.last_name }}
+    {% if form.last_name.help_text %}
+      <small class="help-text">{{ form.last_name.help_text }}</small>
+    {% endif %}
+    {% if form.last_name.errors %}
+      <div class="error">{{ form.last_name.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.email.id_for_label }}">Email:</label>
+    {{ form.email }}
+    {% if form.email.errors %}
+      <div class="error">{{ form.email.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <!-- Address Information -->
+  <h3>Address Information</h3>
+  
+  <div class="form-group">
+    <label for="{{ form.house_number.id_for_label }}">House Number/Name:</label>
+    {{ form.house_number }}
+    {% if form.house_number.errors %}
+      <div class="error">{{ form.house_number.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.place.id_for_label }}">Place/Area:</label>
+    {{ form.place }}
+    {% if form.place.errors %}
+      <div class="error">{{ form.place.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.street.id_for_label }}">Street:</label>
+    {{ form.street }}
+    {% if form.street.errors %}
+      <div class="error">{{ form.street.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.locality.id_for_label }}">Locality/Neighborhood:</label>
+    {{ form.locality }}
+    {% if form.locality.errors %}
+      <div class="error">{{ form.locality.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.city.id_for_label }}">City/Town:</label>
+    {{ form.city }}
+    {% if form.city.errors %}
+      <div class="error">{{ form.city.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <div class="form-group">
+    <label for="{{ form.address.id_for_label }}">Legacy Address (optional):</label>
+    {{ form.address }}
+    {% if form.address.errors %}
+      <div class="error">{{ form.address.errors.0 }}</div>
+    {% endif %}
+  </div>
+  
+  <button type="submit" class="btn">Save</button>
+  <a href="{% url 'pickup:home' %}" class="btn">Cancel</a>
+  <p style="margin-top:10px;">
+    <a href="{% url 'pickup:change_password' %}">Change Password</a>
+  </p>
+</form>
+{% endblock %}

@@ -14,6 +14,7 @@
       <input type="password" name="password" required>
       <button type="submit">Login</button>
     </form>
+    <p class="help-text">Forgot your password? <a href="{% url 'pickup:password_reset' %}">Reset it here</a></p>
     <p>Don't have an account? <a href="{% url 'pickup:register' %}">Register</a></p>
   </div>
 </div>

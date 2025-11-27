@@ -1,0 +1,214 @@
+:root {
+    --admin-primary: #065f46;
+    --admin-primary-dark: #064036;
+    --admin-accent: #10b981;
+    --admin-muted: #6b7280;
+    --admin-surface: #ffffff;
+    --admin-bg: #ecfdf5;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    background: var(--admin-bg);
+    color: #0f172a;
+}
+
+#container {
+    background: transparent;
+    padding: 20px;
+}
+
+#content {
+    background: var(--admin-surface);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 20px 45px rgba(6, 95, 70, 0.07);
+}
+
+#header {
+    background: linear-gradient(120deg, var(--admin-primary), var(--admin-accent));
+    padding: 20px 40px;
+    border-bottom: 4px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 30px rgba(6, 95, 70, 0.35);
+}
+
+#branding h1,
+#branding a {
+    color: #ecfdf5;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#user-tools {
+    color: #d1fae5;
+    font-weight: 500;
+}
+#user-tools a {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.nav-global-links {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.nav-global-links a {
+    color: #ecfdf5;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nav-global-links a:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+.breadcrumbs {
+    background: rgba(16, 185, 129, 0.15);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--admin-primary-dark);
+    margin: 20px 0;
+}
+
+.breadcrumbs a {
+    color: var(--admin-primary);
+    font-weight: 600;
+}
+
+.module {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.module table {
+    width: 100%;
+}
+
+.module caption {
+    background: var(--admin-primary);
+    color: #ecfdf5;
+    font-weight: 600;
+    padding: 14px 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.module caption a {
+    color: inherit;
+}
+
+.module th {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.module td,
+.module th {
+    padding: 12px 18px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.module tr:hover td {
+    background: #f9fafb;
+}
+
+.addlink,
+.viewlink,
+.changelink,
+.deletelink {
+    font-weight: 600;
+    color: var(--admin-primary);
+}
+
+.dashboard #content-main .module {
+    margin-bottom: 20px;
+}
+
+.submit-row {
+    background: rgba(16, 185, 129, 0.08);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.submit-row input,
+.button,
+input[type=submit],
+input[type=button],
+button {
+    background: var(--admin-primary);
+    color: #ecfdf5;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 600;
+    box-shadow: 0 8px 15px rgba(6, 95, 70, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.submit-row input:hover,
+.button:hover,
+input[type=submit]:hover,
+input[type=button]:hover,
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px rgba(6, 95, 70, 0.3);
+}
+
+fieldset {
+    border-radius: 12px;
+    border-color: rgba(6, 95, 70, 0.2);
+}
+
+.inline-group .module {
+    border-radius: 12px;
+}
+
+.selector-chosen h2,
+.selector-available h2 {
+    background: rgba(6, 95, 70, 0.08);
+    color: var(--admin-primary);
+}
+
+.selector ul.selector-chooser {
+    background: #065f4615;
+}
+
+.object-tools a {
+    background: var(--admin-accent);
+    color: #065f46;
+    border-radius: 999px;
+}
+
+.object-tools a:focus,
+.object-tools a:hover {
+    background: var(--admin-primary);
+    color: #ecfdf5;
+}
+
+@media (max-width: 1024px) {
+    #content {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    #container {
+        padding: 12px;
+    }
+
+    #header {
+        padding: 16px 20px;
+    }
+}
+

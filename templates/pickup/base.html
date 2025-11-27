@@ -5,9 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smart Waste Pickup</title>
     <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="/static/js/main.js" defer></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+      :root{ --page-bg-url: '{{ hero_image_url|default:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1600&auto=format&fit=crop" }}'; }
+      
+      /* Help text styling */
+      .help-text {
+        display: block;
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        font-style: italic;
+      }
+      
+      /* Error styling */
+      .error {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+      }
+    </style>
   </head>
   <body>
     <nav class="topnav">
@@ -15,11 +34,58 @@
         <a href="/">Smart Waste Pickup</a>
         <div class="nav-right">
           {% if user.is_authenticated %}
-            <span>Hello, {{ user.username }}</span>
-            <a href="{% url 'pickup:logout' %}">Logout</a>
+            <span class="user-greeting">Hello, {{ user.username }}</span>
+            <span class="user-role">{{ user.profile.role|title }}</span>
+            
+            <!-- Role-specific navigation -->
+            {% if user.profile.role == 'citizen' %}
+              <a href="{% url 'pickup:citizen_dashboard' %}" class="nav-link">
+                <i class="fas fa-home"></i> Dashboard
+              </a>
+              <a href="{% url 'pickup:create_pickup' %}" class="nav-link">
+                <i class="fas fa-plus"></i> Request Pickup
+              </a>
+              <a href="{% url 'pickup:subscribe' %}" class="nav-link">
+                <i class="fas fa-credit-card"></i> Subscribe
+              </a>
+            {% elif user.profile.role == 'driver' %}
+              <a href="{% url 'pickup:driver_dashboard' %}" class="nav-link">
+                <i class="fas fa-truck"></i> Dashboard
+              </a>
+            {% elif user.profile.role == 'admin' %}
+              <a href="{% url 'pickup:admin_manage' %}" class="nav-link">
+                <i class="fas fa-cogs"></i> Manage
+              </a>
+              <a href="{% url 'pickup:admin_bulk_assign_pickups' %}" class="nav-link">
+                <i class="fas fa-users-cog"></i> Bulk Assign
+              </a>
+            {% endif %}
+            
+            <!-- Common options -->
+            <div class="nav-dropdown">
+              <button class="nav-dropdown-btn">
+                <i class="fas fa-user-cog"></i> Account
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              <div class="nav-dropdown-content">
+                <a href="{% url 'pickup:edit_profile' %}">
+                  <i class="fas fa-edit"></i> Edit Profile
+                </a>
+                <a href="{% url 'pickup:change_password' %}">
+                  <i class="fas fa-key"></i> Change Password
+                </a>
+                <a href="{% url 'pickup:logout' %}">
+                  <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+              </div>
+            </div>
           {% else %}
-            <a href="{% url 'pickup:login' %}">Login</a>
-            <a href="{% url 'pickup:register' %}">Register</a>
+            <a href="{% url 'pickup:login' %}" class="nav-link">
+              <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="{% url 'pickup:register' %}" class="nav-link">
+              <i class="fas fa-user-plus"></i> Register
+            </a>
           {% endif %}
         </div>
       </div>
