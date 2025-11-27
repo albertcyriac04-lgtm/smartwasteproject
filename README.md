@@ -43,3 +43,4 @@ Setup steps:
 Notes:
 - By default the site redirects to login. Register a user and select role (citizen, driver, admin). Admin users can also be promoted via the Django admin site.
 - Leaflet is used for map display; no API key is required.
+# chatgpt-prop
