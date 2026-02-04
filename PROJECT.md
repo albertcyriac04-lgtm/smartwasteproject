@@ -1,4 +1,4 @@
-# SmartWaste Management System
+# Smart Waste Project
 
 ## Overview
 SmartWaste is a Django-based web application designed to streamline waste management processes. It connects citizens, drivers, and administrators to facilitate efficient waste pickup, bin management, and payment processing.

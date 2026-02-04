@@ -34,7 +34,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'smartwaste.urls'
+ROOT_URLCONF = 'smartwasteproject.urls'
 
 TEMPLATES = [
     {
@@ -52,7 +52,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'smartwaste.wsgi.application'
+WSGI_APPLICATION = 'smartwasteproject.wsgi.application'
 
 # Database
 # Use local SQLite by default for development (matches existing db.sqlite3)

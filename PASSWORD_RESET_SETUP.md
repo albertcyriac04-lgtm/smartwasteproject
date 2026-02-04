@@ -17,7 +17,7 @@ This guide will help you configure the forgot password functionality using Gmail
 5. Copy the generated 16-character password
 
 ### Step 3: Update Django Settings
-Edit `smartwaste/settings.py` and update the email configuration:
+Edit `smartwasteproject/settings.py` and update the email configuration:
 
 ```python
 # Email Configuration for Gmail SMTP

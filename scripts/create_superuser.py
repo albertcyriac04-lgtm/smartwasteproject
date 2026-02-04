@@ -1,7 +1,7 @@
 import os
 import sys
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "smartwaste.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "smartwasteproject.settings")
 
 try:
     import django
